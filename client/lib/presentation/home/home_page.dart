@@ -17,6 +17,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
+  User? user;
 
   final List<Widget> _screens = [
     HomeContent(),
@@ -26,6 +27,24 @@ class _HomePageState extends State<HomePage> {
     ProfileScreen(),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _getUser();
+  }
+
+  Future<void> _getUser() async {
+    try {
+      user = FirebaseAuth.instance.currentUser;
+    } on FirebaseException catch (e) {
+      print('Failed to get user: $e');
+      // Handle the error, e.g., by showing a snackbar
+    } catch (e) {
+      print('An unexpected error occurred: $e');
+    }
+    setState(() {});
+  }
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -34,8 +53,6 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    User? user = FirebaseAuth.instance.currentUser;
-
     return Scaffold(
       backgroundColor: darkBackgroundColor,
       appBar: AppBar(

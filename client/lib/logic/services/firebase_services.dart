@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -17,7 +18,7 @@ class FirebaseServices {
   static final FirebaseAuth auth = FirebaseAuth.instance;
 
   static Future<void> createAccount() async {
-    final String baseUrl = 'http://192.168.19.58:3000';
+    final String baseUrl = 'http://127.0.0.1:3000';
     print("Inside signup: $baseUrl");
 
     try {
@@ -42,17 +43,19 @@ class FirebaseServices {
       final responseData = jsonDecode(response.body);
       if (response.statusCode == 201 && responseData['success'] == true) {
         String mongoUserId = responseData['data']['_id'];
+        
+        if (!kIsWeb) {
+          await database.ref('Accounts').child(node).set({
+            'displayName': displayName,
+            'email': email,
+            'password': password,
+          });
 
-        await database.ref('Accounts').child(node).set({
-          'displayName': displayName,
-          'email': email,
-          'password': password,
-        });
-
-        UserCredential userCredential = await auth.createUserWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
+          await auth.createUserWithEmailAndPassword(
+            email: email,
+            password: password,
+          );
+        }
 
         UserPref.setUser(
           displayName,
@@ -112,7 +115,7 @@ class FirebaseServices {
           // Fetch user details safely
           String name = data['name']?.toString() ?? "Unknown";
           String email = data['email']?.toString() ?? "Unknown";
-          String password = data['password']?.toString() ?? "Unknown";
+          // String password = data['password']?.toString() ?? "Unknown";
 
           // Store user data in preferences
           UserPref.setUser(name, email,  value.toString());

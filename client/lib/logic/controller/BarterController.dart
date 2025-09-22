@@ -18,7 +18,7 @@ class barterController extends GetxController {
     try {
       isLoading(true);
       print("inside fetch barterr");
-      final response = await http.get(Uri.parse("http://192.168.19.58:3000/api/barter/"));
+      final response = await http.get(Uri.parse("http://localhost:3000/api/barter/"));
 
       if (response.statusCode == 200) {
         var responseBody = json.decode(response.body);
@@ -43,9 +43,11 @@ class barterController extends GetxController {
         }
       } else {
         print("Failed to fetch data: ${response.statusCode}");
+        Get.snackbar("Error", "Failed to fetch data: ${response.statusCode}");
       }
     } catch (e) {
       print("Error fetching items: $e");
+      Get.snackbar("Error", "Error fetching items: $e");
     } finally {
       isLoading(false);
     }

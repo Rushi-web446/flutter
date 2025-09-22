@@ -31,7 +31,7 @@ class _AddressScreenState extends State<AddressScreen> {
   }
 
   Future<void> _fetchUserAddress() async {
-    final String baseUrl = 'http://192.168.19.58:3000';
+    final String baseUrl = 'http://localhost:3000';
     try {
       final response = await http.get(Uri.parse('$baseUrl/api/users/$userId'));
       if (response.statusCode == 200) {
@@ -39,15 +39,24 @@ class _AddressScreenState extends State<AddressScreen> {
         setState(() {
           addressController.text = data['address'] ?? '';
         });
+      } else {
+        throw Exception("Failed to fetch address. Status code: ${response.statusCode}");
       }
     } catch (e) {
       print("Error fetching address: $e");
+      Get.snackbar(
+        "Error",
+        "Error fetching address: $e",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     }
   }
 
   Future<void> updateAddress() async {
     if (_formKey.currentState!.validate() && userId != null) {
-      final String baseUrl = 'http://192.168.19.58:3000';
+      final String baseUrl = 'http://localhost:3000';
       try {
         final response = await http.put(
           Uri.parse('$baseUrl/api/users/$userId'),
@@ -65,16 +74,17 @@ class _AddressScreenState extends State<AddressScreen> {
           );
           Get.toNamed(Routes.homePage);
         } else {
-          Get.snackbar(
-            "Error",
-            "Failed to update address",
-            snackPosition: SnackPosition.BOTTOM,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
+          throw Exception("Failed to update address. Status code: ${response.statusCode}");
         }
       } catch (e) {
         print("Error updating address: $e");
+        Get.snackbar(
+          "Error",
+          "Error updating address: $e",
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
       }
     }
   }

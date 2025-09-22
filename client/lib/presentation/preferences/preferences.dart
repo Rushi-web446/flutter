@@ -9,7 +9,9 @@ class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({Key? key}) : super(key: key);
 
   @override
-  _PreferencesScreenState createState() => _PreferencesScreenState();
+  _PreferencesScreenState createState() {
+    return _PreferencesScreenState();
+  }
 }
 
 class _PreferencesScreenState extends State<PreferencesScreen> {
@@ -40,8 +42,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     });
   }
 
-  Future<void> savePreferences() async {
-    final String baseUrl = 'http://192.168.19.58:3000';
+  Future<void> savePreferences(BuildContext context) async {
+    final String baseUrl = 'http://localhost:3000';
     try {
       SharedPreferences pref = await SharedPreferences.getInstance();
       String? userId = pref.getString('MONGO_USER_ID');
@@ -55,16 +57,18 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         body: jsonEncode({'preferences': selectedPreferences}),
       );
 
-      Get.toNamed(Routes.AddressScreen);
-
       if (response.statusCode == 200) {
+        Get.toNamed(Routes.AddressScreen);
         // Get.toNamed(Routes.homePage, arguments: {'preferences': selectedPreferences});
         print("succ");
       } else {
-        throw Exception("Failed to save preferences");
+        throw Exception("Failed to save preferences. Status code: ${response.statusCode}");
       }
     } catch (e) {
       print("Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -130,7 +134,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: const Color(0xFF1E1E1E)),
         child: ElevatedButton(
-          onPressed: selectedPreferences.length >= 3 ? savePreferences : null,
+          onPressed: selectedPreferences.length >= 3 ? () => savePreferences(context) : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.blue,
             foregroundColor: Colors.white,
